@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="<%= default_language %>" data-bs-theme="light">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title><%= title %></title>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+		<link rel="stylesheet" type="text/css" href="/public/css/style.css">
+	</head>
+	<body class="d-flex flex-column min-vh-100">
+		<%- include('partials/nav') %>
+		<div class="container py-5">
+			<div class="row justify-content-center">
+				<div class="col-lg-8">
+					<div class="card shadow border-0">
+						<div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+							<h5 class="mb-0">
+								<i class="bi bi-sliders me-2" data-translate="config_title"></i>
+							</h5>
+							<a href="/home" class="btn btn-sm btn-light" data-translate="btn_back_home"></a>
+						</div>
+						<% if (status === 'success') { %>
+						<div id="status-alert" class="alert alert-success alert-dismissible fade show d-flex align-items-center m-3 mb-0" role="alert">
+							<i class="bi bi-check-circle-fill me-2"></i>
+							<div data-translate="config_success"></div>
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
+						<% } else if (status === 'client_created') { %>
+						<div id="status-alert" class="alert alert-success alert-dismissible fade show d-flex align-items-center m-3 mb-0" role="alert">
+							<i class="bi bi-check-circle-fill me-2"></i>
+							<div data-translate="config_c_alert_created">¡Cliente registrado correctamente en la base de datos!</div>
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
+						<% } else if (status === 'client_updated') { %>
+						<div id="status-alert" class="alert alert-success alert-dismissible fade show d-flex align-items-center m-3 mb-0" role="alert">
+							<i class="bi bi-check-circle-fill me-2"></i>
+							<div data-translate="config_c_alert_updated">¡Los datos del cliente han sido actualizados correctamente!</div>
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
+						<% } else if (status === 'client_deleted') { %>
+						<div id="status-alert" class="alert alert-success alert-dismissible fade show d-flex align-items-center m-3 mb-0" role="alert">
+							<i class="bi bi-trash-fill me-2"></i>
+							<div data-translate="config_c_alert_deleted">El cliente fue eliminado definitivamente ya que no poseía registros asociados.</div>
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
+						<% } else if (status === 'client_status_changed') { %>
+						<div id="status-alert" class="alert alert-info alert-dismissible fade show d-flex align-items-center m-3 mb-0" role="alert">
+							<i class="bi bi-info-circle-fill me-2"></i>
+							<div data-translate="config_c_alert_status">El estado del cliente fue actualizado correctamente.</div>
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
+						<% } else if (status === 'client_deactivated_has_records') { %>
+						<div id="status-alert" class="alert alert-warning alert-dismissible fade show d-flex align-items-center m-3 mb-0" role="alert">
+							<i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+							<div>
+								<strong data-translate="config_c_alert_deactivated_title">Acción protegida — Empresa Desactivada:</strong>
+								<span data-translate="config_c_alert_deactivated_body">La empresa no será borrada dado que posee registros asociados en la base de datos. En su lugar, fue marcada como Inactiva.</span>
+								<% if (client_name || records_count) { %>
+									<div class="small mt-1">
+										<% if (client_name) { %><strong><%= client_name %></strong> — <% } %>
+										<span>Registros vinculados: <strong><%= records_count || 1 %></strong></span>
+									</div>
+								<% } %>
+							</div>
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
+						<% } else if (status === 'client_error') { %>
+						<div id="status-alert" class="alert alert-danger alert-dismissible fade show d-flex align-items-center m-3 mb-0" role="alert">
+							<i class="bi bi-exclamation-octagon-fill me-2"></i>
+							<div><strong data-translate="config_c_alert_error">Error en Gestión de Clientes:</strong> <%= error_msg || '' %></div>
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
+						<% } else if (status === 'smtp_success') { %>
+						<div id="status-alert" class="alert alert-success alert-dismissible fade show d-flex align-items-center m-3 mb-0" role="alert">
+							<i class="bi bi-check-circle-fill me-2"></i>
+							<div data-translate="config_smtp_saved">¡Configuración del motor de correo SMTP guardada correctamente!</div>
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
+						<% } else if (status === 'smtp_test_ok') { %>
+						<div id="status-alert" class="alert alert-success alert-dismissible fade show d-flex align-items-center m-3 mb-0" role="alert">
+							<i class="bi bi-envelope-check-fill me-2"></i>
+							<div data-translate="config_smtp_test_ok">¡Correo de prueba enviado con éxito! Verifica tu bandeja de entrada.</div>
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
+						<% } else if (status === 'smtp_test_error') { %>
+						<div id="status-alert" class="alert alert-danger alert-dismissible fade show d-flex align-items-center m-3 mb-0" role="alert">
+							<i class="bi bi-exclamation-triangle-fill me-2"></i>
+							<div><strong data-translate="config_smtp_test_fail">Error al probar SMTP:</strong> <%= error_msg || '' %></div>
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
+						<% } %>
+						<div class="card-body p-4">
+						<ul class="nav nav-tabs mb-4" id="configTabs" role="tablist">
+							<li class="nav-item" role="presentation">
+								<button class="nav-link <%= activeTab === 'infra' ? 'active' : '' %> fw-bold" id="infra-tab" data-bs-toggle="tab" data-bs-target="#infra" type="button" role="tab" aria-controls="infra" aria-selected="<%= activeTab === 'infra' ? 'true' : 'false' %>">
+									<i class="bi bi-hdd-network me-2" data-translate="config_pesta1"></i>
+								</button>
+							</li>
+							<li class="nav-item" role="presentation">
+								<button class="nav-link <%= activeTab === 'clientes' ? 'active' : '' %> fw-bold" id="clientes-tab" data-bs-toggle="tab" data-bs-target="#clientes" type="button" role="tab" aria-controls="clientes" aria-selected="<%= activeTab === 'clientes' ? 'true' : 'false' %>">
+									<i class="bi bi-buildings me-2" data-translate="config_pesta2"></i>
+								</button>
+							</li>
+							<li class="nav-item" role="presentation">
+								<button class="nav-link <%= activeTab === 'smtp' ? 'active' : '' %> fw-bold" id="smtp-tab" data-bs-toggle="tab" data-bs-target="#smtp" type="button" role="tab" aria-controls="smtp" aria-selected="<%= activeTab === 'smtp' ? 'true' : 'false' %>">
+									<i class="bi bi-envelope-at me-2" data-translate="config_pesta3">  Correo / SMTP</i>
+								</button>
+							</li>
+						</ul>
+
+						<div class="tab-content" id="configTabsContent">
+							<div class="tab-pane fade <%= activeTab === 'infra' ? 'show active' : '' %>" id="infra" role="tabpanel" aria-labelledby="infra-tab">
+								<form action="/0x-include-x0/procesar_config.php" method="POST">
+									<h6 class="text-primary border-bottom pb-2 mb-3" data-translate="config_g_infra_title"></h6>
+									<div class="row mb-3 align-items-center">
+										<label class="col-sm-4 col-form-label fw-bold">
+											<span data-translate="config_g_infra_dad"></span> 
+											<i class="bi bi-question-circle ms-2 text-muted" style="cursor:help" onclick="showHelp('dominio')"></i>
+										</label>
+										<div class="col-sm-8">
+											<input type="text" name="dominio_ad" class="form-control" data-translate="config_g_parce_dad" placeholder="..." value="<%= config.dominio_ad || '' %>" required>
+										</div>
+									</div>
+							
+									<div class="row mb-3 align-items-center">
+										<label class="col-sm-4 col-form-label fw-bold">
+											<span data-translate="config_g_infra_srv"></span>
+											<i class="bi bi-question-circle ms-2 text-muted" style="cursor:help" onclick="showHelp('hostname_ad')"></i>
+										</label>
+										<div class="col-sm-8">
+											<input type="text" name="dc_hostname" class="form-control" data-translate="config_g_parce_srv" placeholder="..." value="<%= config.dc_hostname || '' %>">
+										</div>
+									</div>
+						
+									<div class="row mb-3">
+										<label class="col-sm-4 col-form-label fw-bold">
+											<span data-translate="config_g_infra_dns"></span>
+											<i class="bi bi-question-circle ms-2 text-muted" style="cursor:help" onclick="showHelp('dns_servidores')"></i>
+										</label>
+										<div class="col-sm-8">
+											<div class="d-flex gap-2">
+												<input type="text" name="ip_dns_1" class="form-control form-control-sm" data-translate="config_g_parce_dns1" placeholder="..." value="<%= config.ip_dns_primario || '' %>" required title="DNS Obligatorio">
+											</div>
+											<div class="d-flex gap-2">
+												<input type="text" name="ip_dns_2" class="form-control form-control-sm" data-translate="config_g_parce_dns2" placeholder="..." value="<%= config.ip_dns_secundario || '' %>">
+											</div>
+											<div class="d-flex gap-2">
+												<input type="text" name="ip_dns_3" class="form-control form-control-sm" data-translate="config_g_parce_dns3" placeholder="..." value="<%= config.ip_dns_terciario || '' %>">
+											</div>
+											<div class="d-flex gap-2">
+												<input type="text" name="ip_dns_4" class="form-control form-control-sm" data-translate="config_g_parce_dns4" placeholder="..." value="<%= config.ip_dns_cuaternario || '' %>">
+											</div>
+											<div class="d-flex gap-2">
+												<input type="text" name="ip_dns_5" class="form-control form-control-sm" data-translate="config_g_parce_dns5" placeholder="..." value="<%= config.ip_dns_quinternario || '' %>">
+											</div>
+										</div>
+										<div class="form-text mt-1" data-translate="config_g_dns_aclara">
+										</div>
+
+										<h6 class="text-primary border-bottom pb-2 mb-3 mt-4" data-translate="config_g_web_title"></h6>
+										<div class="row mb-3 align-items-center">
+											<div class="col-md-12">
+												<div class="row mb-3 align-items-center">
+													<label class="col-sm-4 col-form-label fw-bold">
+														<span data-translate="config_g_web_name"></span>
+														<i class="bi bi-question-circle ms-2 text-muted" style="cursor:help" onclick="showHelp('hostname_srv')"></i>
+													</label>
+													<div class="col-sm-8">
+														<input type="text" name="nginx_srv" class="form-control" value="<%= config.nginx_srv || config.dc_hostname || entorno.hostname %>">
+													</div>
+												</div>
+											</div>
+						
+											<div class="col-md-12">
+												<div class="row mb-3 align-items-center">
+													<label class="col-sm-4 col-form-label fw-bold">
+														<span data-translate="config_g_web_root"></span>
+														<i class="bi bi-question-circle ms-2 text-muted" style="cursor:help" onclick="showHelp('web_root')"></i>
+													</label>
+													<div class="col-sm-8">
+														<input type="text" name="path_www_root" class="form-control" value="<%= config.path_www_root || entorno.www %>">
+													</div>
+												</div>
+											</div>
+						
+											<div class="col-md-12">
+												<div class="row mb-3 align-items-center">
+													<label class="col-sm-4 col-form-label fw-bold">
+														<span data-translate="config_g_web_pavai"></span>
+														<i class="bi bi-question-circle ms-2 text-muted" style="cursor:help" onclick="showHelp('sites_available')"></i>
+													</label>
+													<div class="col-sm-8">
+														<input type="text" name="path_nginx_available" class="form-control" value="<%= config.path_nginx_available || entorno.available %>">
+													</div>
+												</div>
+											</div>
+						
+											<div class="col-md-12">
+												<div class="row mb-3 align-items-center">
+													<label class="col-sm-4 col-form-label fw-bold">
+														<span data-translate="config_g_web_penab"></span>
+														<i class="bi bi-question-circle ms-2 text-muted" style="cursor:help" onclick="showHelp('sites_enabled')"></i>
+													</label>
+													<div class="col-sm-8">
+														<input type="text" name="path_nginx_enabled" class="form-control" value="<%= config.path_nginx_enabled || entorno.enabled %>">
+													</div>
+												</div>
+											</div>
+										</div>
+						
+										<div class="mt-5 border-top pt-3 text-end">
+											<button type="submit" class="btn btn-primary px-4" data-translate="config_g_save_btn">
+												<i class="bi bi-save me-2"></i>
+											</button>
+										</div>
+									</div>
+								</form>
+							</div>
+
+							<div class="tab-pane fade <%= activeTab === 'clientes' ? 'show active' : '' %>" id="clientes" role="tabpanel" aria-labelledby="clientes-tab">
+								<div class="d-flex justify-content-between align-items-center mb-3">
+									<h6 class="text-primary mb-0" data-translate="config_c_client_title">Clientes Registrados</h6>
+									<button type="button" class="btn btn-success btn-sm" onclick="openNewClientModal()" data-translate="config_c_btn_add_client">
+										<i class="bi bi-plus-circle me-1"></i> Añadir Cliente
+									</button>
+								</div>
+            
+								<div class="table-responsive">
+									<table class="table table-hover table-bordered align-middle">
+										<thead class="table-light">
+											<tr>
+												<th data-translate="config_c_table_col1">Cliente / CUIT</th>
+												<th data-translate="config_c_table_col2">Dominio Principal</th>
+												<th data-translate="config_c_table_col3">DNS / Nube</th>
+												<th data-translate="config_c_table_col4">Estado / SSL</th>
+												<th class="text-end" data-translate="config_c_table_col5">Acciones</th>
+											</tr>
+										</thead>
+										<tbody>
+											<% if (!clientes || clientes.length === 0) { %>
+												<tr>
+													<td colspan="5" class="text-center text-muted py-4" data-translate="config_c_no_clients">
+														No hay clientes registrados aún. Haz clic en "Añadir Cliente" para comenzar.
+													</td>
+												</tr>
+											<% } else { %>
+												<% clientes.forEach(c => { 
+													const isInactive = c.estado === 'inactivo';
+													const sitiosAsociados = Number(c.sitios_count || 0);
+												%>
+												<tr class="<%= isInactive ? 'table-secondary opacity-75' : '' %>">
+													<td>
+														<strong><%= c.nombre_empresa %></strong><br>
+														<small class="text-muted"><i class="bi bi-card-heading me-1"></i><%= c.cuit_tax_id || 'S/D' %></small>
+														<% if (c.email_contacto) { %>
+															<br><small class="text-muted"><i class="bi bi-envelope me-1"></i><%= c.email_contacto %></small>
+														<% } %>
+														<% if (sitiosAsociados > 0) { %>
+															<div class="mt-1">
+																<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" title="Sitios o registros vinculados a esta empresa">
+																	<i class="bi bi-diagram-3 me-1"></i><%= sitiosAsociados %> reg. en DB
+																</span>
+															</div>
+														<% } %>
+													</td>
+													<td>
+														<code class="fw-bold"><%= c.dominio_principal %></code>
+													</td>
+													<td>
+														<% if (c.proveedor_dns === 'cloudflare') { %>
+															<span class="badge bg-warning text-dark">
+																<i class="bi bi-cloud-fill me-1"></i>Cloudflare
+															</span>
+															<% if (c.usar_cdn) { %>
+																<span class="badge bg-orange text-dark border ms-1" title="Proxy CDN Activo">Proxy CDN</span>
+															<% } %>
+														<% } else { %>
+															<span class="badge bg-secondary">
+																<i class="bi bi-hdd-network me-1"></i>DNS Local
+															</span>
+														<% } %>
+													</td>
+													<td>
+														<% if (isInactive) { %>
+															<span class="badge bg-secondary"><i class="bi bi-slash-circle me-1"></i>Inactivo</span>
+														<% } else { %>
+															<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Activo</span>
+														<% } %>
+														<% if (c.ssl_activo) { %>
+															<span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle ms-1" title="Certificado de origen cargado">
+																<i class="bi bi-lock-fill"></i> SSL
+															</span>
+														<% } %>
+													</td>
+													<td class="text-end text-nowrap">
+														<button type="button"
+															class="btn btn-sm btn-outline-primary me-1"
+															title="Editar cliente"
+															data-id="<%= c.id %>"
+															data-nombre="<%= c.nombre_empresa %>"
+															data-cuit="<%= c.cuit_tax_id || '' %>"
+															data-email="<%= c.email_contacto || '' %>"
+															data-telefono="<%= c.telefono || '' %>"
+															data-dominio="<%= c.dominio_principal %>"
+															data-proveedor="<%= c.proveedor_dns || 'local' %>"
+															data-cdn="<%= c.usar_cdn ? '1' : '0' %>"
+															data-zone="<%= c.cf_zone_id || '' %>"
+															data-cert="<%= c.ssl_cert_content || '' %>"
+															data-hastoken="<%= c.has_cf_token ? '1' : '0' %>"
+															data-haskey="<%= c.has_ssl_key ? '1' : '0' %>"
+															data-estado="<%= c.estado || 'activo' %>"
+															onclick="openEditClientModal(this)">
+															<i class="bi bi-pencil"></i>
+														</button>
+
+														<form action="/config/clientes/estado" method="POST" class="d-inline">
+															<input type="hidden" name="id_cliente" value="<%= c.id %>">
+															<input type="hidden" name="estado" value="<%= isInactive ? 'activo' : 'inactivo' %>">
+															<button type="submit"
+																class="btn btn-sm <%= isInactive ? 'btn-outline-success' : 'btn-outline-warning' %> me-1"
+																title="<%= isInactive ? 'Reactivar empresa' : 'Desactivar empresa' %>">
+																<i class="bi <%= isInactive ? 'bi-toggle-on' : 'bi-pause-circle' %>"></i>
+															</button>
+														</form>
+
+														<button type="button"
+															class="btn btn-sm btn-outline-danger"
+															title="<%= sitiosAsociados > 0 ? 'Tiene registros asociados (solo permite desactivar)' : 'Eliminar cliente' %>"
+															data-id="<%= c.id %>"
+															data-nombre="<%= c.nombre_empresa %>"
+															data-dominio="<%= c.dominio_principal %>"
+															data-sitios="<%= sitiosAsociados %>"
+															onclick="openDeleteClientModal(this)">
+															<i class="bi bi-trash"></i>
+														</button>
+													</td>
+												</tr>
+												<% }); %>
+											<% } %>
+										</tbody>
+									</table>
+								</div>
+							</div>
+
+							<div class="tab-pane fade <%= activeTab === 'smtp' ? 'show active' : '' %>" id="smtp" role="tabpanel" aria-labelledby="smtp-tab">
+								<form action="/config/smtp" method="POST">
+									<div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+										<h6 class="text-primary mb-0">
+											<i class="bi bi-send-check me-2"></i><span data-translate="config_smtp_title">Configuración del Motor de Correo (SMTP)</span>
+										</h6>
+										<div class="form-check form-switch">
+											<input class="form-check-input" type="checkbox" role="switch" name="smtp_enabled" id="smtp_enabled" value="1" <%= config.smtp_enabled !== false ? 'checked' : '' %>>
+											<label class="form-check-label fw-bold small" for="smtp_enabled" data-translate="config_smtp_enable">Habilitar envío SMTP</label>
+										</div>
+									</div>
+
+									<div class="row mb-3">
+										<div class="col-md-6">
+											<label class="form-label fw-bold small" data-translate="config_smtp_preset">Proveedor / Preset Rápido</label>
+											<select id="smtp_preset" class="form-select form-select-sm" onchange="applySmtpPreset(this.value)">
+												<option value="custom" data-translate="config_smtp_preset_custom">Personalizado / Otro</option>
+												<option value="gmail">Gmail / Google Workspace (smtp.gmail.com)</option>
+												<option value="gmail_relay">Google Workspace SMTP Relay (smtp-relay.gmail.com)</option>
+												<option value="office365">Microsoft 365 / Outlook (smtp.office365.com)</option>
+												<option value="ses">Amazon SES / Brevo / Mailgun (TLS 587)</option>
+											</select>
+										</div>
+										<div class="col-md-6">
+											<label class="form-label fw-bold small" data-translate="config_smtp_security">Cifrado de Conexión</label>
+											<select name="smtp_secure" id="smtp_secure" class="form-select form-select-sm">
+												<option value="tls" <%= (config.smtp_secure || 'tls') === 'tls' ? 'selected' : '' %>>STARTTLS (Recomendado - Puerto 587)</option>
+												<option value="ssl" <%= config.smtp_secure === 'ssl' ? 'selected' : '' %>>SSL / TLS Implícito (Puerto 465)</option>
+												<option value="none" <%= config.smtp_secure === 'none' ? 'selected' : '' %>>Sin cifrado / Relay Interno (Puerto 25)</option>
+											</select>
+										</div>
+									</div>
+
+									<div class="row mb-3">
+										<div class="col-md-8">
+											<label class="form-label fw-bold">
+												<span data-translate="config_smtp_host">Servidor SMTP (Host)</span>
+											</label>
+											<input type="text" name="smtp_host" id="smtp_host" class="form-control" placeholder="ej: smtp-relay.gmail.com" value="<%= config.smtp_host || '' %>" required>
+										</div>
+										<div class="col-md-4">
+											<label class="form-label fw-bold">
+												<span data-translate="config_smtp_port">Puerto</span>
+											</label>
+											<input type="number" name="smtp_port" id="smtp_port" class="form-control" placeholder="587" value="<%= config.smtp_port || 587 %>" required>
+										</div>
+									</div>
+
+									<div class="row mb-3">
+										<div class="col-md-6">
+											<label class="form-label fw-bold">
+												<span data-translate="config_smtp_user">Usuario / Casilla de Autenticación (Opcional en Relay por IP)</span>
+											</label>
+											<input type="text" name="smtp_user" id="smtp_user" class="form-control" placeholder="ej: notificaciones@empresa.com (vacío si usas Relay por IP)" value="<%= config.smtp_user || '' %>">
+											<div class="form-text small" data-translate="config_smtp_user_help">
+												<i class="bi bi-info-circle text-primary me-1"></i><strong>Ayuda para Google SMTP Relay (<code>smtp-relay.gmail.com</code>):</strong> Si tu Relay en Google Workspace valida por <strong>IP pública</strong>, deja este campo de <em>Usuario</em> y la <em>Contraseña</em> <strong>totalmente en blanco</strong>, y coloca tu casilla genérica (ej. <code>notificaciones@tudominio.com</code>) únicamente abajo en <strong>Casilla Remitente (From Email)</strong>. Si en cambio requieres autenticación por usuario, utiliza <code>smtp.gmail.com</code> (puerto 587) junto con una <em>Contraseña de Aplicación (App Password)</em> de 16 caracteres.
+											</div>
+										</div>
+										<div class="col-md-6">
+											<label class="form-label fw-bold">
+												<span data-translate="config_smtp_pass">Contraseña / App Password</span>
+											</label>
+											<div class="input-group">
+												<input type="password" name="smtp_pass" id="smtp_pass" class="form-control" placeholder="<%= config.smtp_pass ? '•••••••• (Guardada y cifrada)' : 'Ingresa la clave o App Password' %>">
+												<button class="btn btn-outline-secondary" type="button" onclick="toggleSmtpPass()">
+													<i class="bi bi-eye" id="smtpPassIcon"></i>
+												</button>
+											</div>
+											<div class="form-text small" data-translate="config_smtp_pass_help">
+												Se almacena encriptada con AES-256. Déjalo en blanco si no deseas cambiar la clave actual.
+											</div>
+										</div>
+									</div>
+
+									<h6 class="text-primary border-bottom pb-2 mb-3 mt-4">
+										<i class="bi bi-person-badge me-2"></i><span data-translate="config_smtp_sender_title">Identidad del Remitente</span>
+									</h6>
+
+									<div class="row mb-3">
+										<div class="col-md-6">
+											<label class="form-label fw-bold" data-translate="config_smtp_from_name">Nombre Visible (From Name)</label>
+											<input type="text" name="smtp_from_name" class="form-control" placeholder="NginxFlow IT" value="<%= config.smtp_from_name || 'NginxFlow IT' %>">
+										</div>
+										<div class="col-md-6">
+											<label class="form-label fw-bold" data-translate="config_smtp_from_email">Casilla Remitente (From Email)</label>
+											<input type="email" name="smtp_from_email" class="form-control" placeholder="no-reply@tudominio.com" value="<%= config.smtp_from_email || config.smtp_user || '' %>" required>
+										</div>
+									</div>
+
+									<div class="mt-4 border-top pt-3 d-flex justify-content-between align-items-center">
+										<button type="button" class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#modalTestSmtp">
+											<i class="bi bi-send me-1"></i> <span data-translate="config_smtp_btn_test">Probar Envío de Correo</span>
+										</button>
+										<button type="submit" class="btn btn-primary px-4">
+											<i class="bi bi-save me-2"></i><span data-translate="config_smtp_btn_save">Guardar Configuración SMTP</span>
+										</button>
+									</div>
+								</form>
+							</div>
+        
+    </div>
+</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="helpModalLabel"></h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+                </div>
+			</div>
+		</div>
+	</div>
+	
+	<div class="modal fade" id="modalNuevoCliente" tabindex="-1" aria-labelledby="modalNuevoClienteLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content">
+				<div class="modal-header bg-primary text-white">
+					<h5 class="modal-title" id="modalNuevoClienteLabel">
+						<i class="bi bi-building-add me-2" id="modalClienteIcon"></i>
+						<span id="modalClienteTitleText" data-translate="config_c_register_title">Registrar Nuevo Cliente</span>
+					</h5>
+					<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<form action="/config/clientes/guardar" method="POST" id="formAddClient">
+					<input type="hidden" name="id_cliente" id="client_id_input" value="">
+					<div class="modal-body p-4">
+						<h6 class="text-primary border-bottom pb-2 mb-3">
+							<i class="bi bi-info-circle me-2" data-translate="config_c_register_subtitle">Datos de la Empresa</i>
+						</h6>
+						<div class="row mb-3">
+							<div class="col-md-6">
+								<label class="form-label fw-bold" data-translate="config_c_regis_name">Nombre de la Empresa / Cliente</label>
+								<input type="text" name="nombre_empresa" id="client_nombre_empresa" class="form-control" data-translate="config_c_regis_name_placeholder" placeholder="..." required>
+							</div>
+							<div class="col-md-3">
+								<label class="form-label fw-bold" data-translate="config_c_regis_cuit">CUIT / TAX</label>
+								<input type="text" name="cuit_tax_id" id="client_cuit_tax_id" class="form-control" data-translate="config_c_regis_cuit_placeholder" placeholder="..." required>
+							</div>
+							<div class="col-md-3">
+								<label class="form-label fw-bold" data-translate="config_c_regis_status">Estado</label>
+								<select name="estado" id="client_estado_select" class="form-select">
+									<option value="activo" data-translate="config_c_status_active">Activo</option>
+									<option value="inactivo" data-translate="config_c_status_inactive">Inactivo</option>
+								</select>
+							</div>
+						</div>
+						<div class="row mb-4">
+							<div class="col-md-6">
+								<label class="form-label fw-bold" data-translate="config_c_regis_contact">Correo de Contacto</label>
+								<input type="email" name="email_contacto" id="client_email_contacto" class="form-control" data-translate="config_c_regis_contact_placeholder" placeholder="...">
+							</div>
+							<div class="col-md-6">
+								<label class="form-label fw-bold" data-translate="config_c_regis_tel">Teléfono de Contacto</label>
+								<input type="text" name="telefono" id="client_telefono" class="form-control" data-translate="config_c_regis_tel_placeholder" placeholder="...">
+							</div>
+						</div>
+						<h6 class="text-primary border-bottom pb-2 mb-3 mt-4">
+							<i class="bi bi-globe me-2" data-translate="config_c_regis_infra_subtitle">Infraestructura y Red</i>
+						</h6>
+						<div class="row mb-3">
+							<div class="col-md-6">
+								<label class="form-label fw-bold" data-translate="config_c_regis_domain">Dominio Principal</label>
+								<div class="input-group">
+									<span class="input-group-text">
+										<i class="bi bi-link-45deg"></i>
+									</span>
+									<input type="text" name="dominio_principal" id="client_dominio_principal" class="form-control" data-translate="config_c_regis_domain_placeholder" placeholder="ejemplo.com.ar" required>
+								</div>
+								<div class="form-text" data-translate="config_c_regis_domain_help">Sin http:// ni www.</div>
+							</div>
+							<div class="col-md-6">
+								<label class="form-label fw-bold" data-translate="config_c_regis_dns">Gestión de DNS</label>
+								<select name="proveedor_dns" id="proveedor_dns_select" class="form-select" required>
+									<option value="local" data-translate="config_c_regis_dns_opt1">DNS Local (Bind/AD)</option>
+									<option value="cloudflare" data-translate="config_c_regis_dns_opt2">Cloudflare API</option>
+								</select>
+							</div>
+						</div>
+						<div id="cloudflare_fields" class="bg-light p-3 rounded border mb-3" style="display: none;">
+							<div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+								<h6 class="text-primary mb-0">
+									<i class="bi bi-cloud-check-fill me-2" data-translate="config_c_regis_cloudflare_title">Configuración Cloudflare Full Stack</i>
+								</h6>
+								<div class="form-check form-switch">
+									<input class="form-check-input" type="checkbox" role="switch" name="usar_cdn" id="usar_cdn" value="1" checked>
+									<label class="form-check-label fw-bold" for="usar_cdn" data-translate="config_c_regis_cloudflare_proxy">Proxy (Nube Naranja)</label>
+								</div>
+							</div>
+							<div class="row mb-3">
+								<div class="col-md-6">
+									<label class="form-label small fw-bold" data-translate="config_c_regis_cloudflare_api_label">Cloudflare API Token</label>
+									<input type="password" name="cf_api_token" id="client_cf_api_token" class="form-control form-control-sm" data-translate="config_c_regis_cloudflare_api_placeholder" placeholder="...">
+									<div class="form-text small text-muted d-none" id="cf_token_saved_hint">
+										<i class="bi bi-check2-circle text-success"></i> Token guardado y cifrado. Déjalo vacío para mantener el actual.
+									</div>
+								</div>
+								<div class="col-md-6">
+									<label class="form-label small fw-bold" data-translate="config_c_regis_cloudflare_zone_label">Cloudflare Zone ID</label>
+									<input type="text" name="cf_zone_id" id="client_cf_zone_id" class="form-control form-control-sm" data-translate="config_c_regis_cloudflare_zone_placeholder" placeholder="...">
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-md-6">
+									<div class="d-flex justify-content-between align-items-center mb-1">
+										<label class="form-label small fw-bold text-success mb-0" data-translate="config_c_regis_cert_origin_pem">Certificado de Origen (.pem)</label>
+									</div>
+									<textarea name="ssl_cert_content" id="client_ssl_cert_content"
+											class="form-control form-control-sm font-monospace text-dark bg-light" 
+											rows="4" placeholder="-----BEGIN CERTIFICATE-----..."></textarea>
+								</div>
+								<div class="col-md-6">
+									<div class="d-flex justify-content-between align-items-center mb-1">
+										<label class="form-label small fw-bold text-danger mb-0" data-translate="config_c_regis_cert_origin_key">Clave Privada de Origen (.key)</label>
+										<button type="button" class="btn btn-sm btn-outline-secondary border-0 py-0" onclick="toggleKeyVisibility()" id="btn-toggle-key">
+											<i class="bi bi-eye-slash me-1" data-translate="config_c_regis_cert_origin_hide"></i>
+										</button>
+									</div>
+									<textarea name="ssl_key_content" id="ssl_key_content"
+											class="form-control form-control-sm font-monospace text-dark bg-light"
+											rows="4" placeholder="-----BEGIN PRIVATE KEY-----..."></textarea>
+									<div class="form-text small text-muted d-none" id="ssl_key_saved_hint">
+										<i class="bi bi-check2-circle text-success"></i> Clave privada guardada y cifrada. Déjala vacía para mantener la actual.
+									</div>
+								</div>
+							</div>
+							<div class="form-text small mt-2">
+								<i class="bi bi-shield-lock-fill me-1" data-translate="config_c_regis_cert_origin_help"></i>
+							</div>
+						</div>
+					</div>
+					<div class="modal-footer bg-light">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-translate="btn_cancel">Cancelar</button>
+						<button type="submit" class="btn btn-primary">
+							<i class="bi bi-save me-2" id="modalClienteBtnSave" data-translate="config_c_regis_btn_save">  Guardar Cliente</i>
+						</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<div class="modal fade" id="modalEliminarCliente" tabindex="-1" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content border-0 shadow">
+				<div class="modal-header bg-danger text-white" id="deleteModalHeader">
+					<h5 class="modal-title" id="deleteModalTitle">
+						<i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmar Acción
+					</h5>
+					<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<form action="/config/clientes/eliminar" method="POST">
+					<input type="hidden" name="id_cliente" id="delete_client_id" value="">
+					<div class="modal-body p-4">
+						<p class="mb-2">
+							Empresa seleccionada: <strong id="delete_client_name"></strong> (<code id="delete_client_domain"></code>)
+						</p>
+						<div id="delete_warning_has_records" class="alert alert-warning mb-0 d-none">
+							<div class="d-flex">
+								<i class="bi bi-shield-exclamation fs-4 me-3"></i>
+								<div>
+									<strong>¡Atención! No se eliminará de la base de datos.</strong>
+									<p class="small mb-0 mt-1">
+										Esta empresa posee <strong id="delete_client_records_count">0</strong> registro(s) asociado(s) en la base de datos. Por integridad referencial, <strong>no será borrada</strong> y únicamente pasará a estado <strong>Inactivo</strong>.
+									</p>
+								</div>
+							</div>
+						</div>
+						<div id="delete_confirm_no_records" class="alert alert-danger mb-0 d-none">
+							<div class="d-flex">
+								<i class="bi bi-trash3-fill fs-4 me-3"></i>
+								<div>
+									<strong>Eliminación definitiva</strong>
+									<p class="small mb-0 mt-1">
+										Esta empresa no tiene registros asociados en la base de datos. ¿Confirmas que deseas eliminarla de forma permanente?
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="modal-footer bg-light">
+						<button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" data-translate="btn_cancel">Cancelar</button>
+						<button type="submit" class="btn btn-danger btn-sm" id="deleteModalSubmitBtn">
+							<i class="bi bi-trash me-1"></i>Confirmar
+						</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<div class="modal fade" id="modalTestSmtp" tabindex="-1" aria-hidden="true">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header bg-info text-white">
+					<h5 class="modal-title">
+						<i class="bi bi-envelope-paper me-2"></i><span data-translate="config_smtp_test_modal_title">Enviar Correo de Prueba</span>
+					</h5>
+					<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<form action="/config/smtp/test" method="POST">
+					<div class="modal-body">
+						<p class="small text-muted" data-translate="config_smtp_test_modal_desc">
+							Asegúrate de haber guardado los cambios primero. Se enviará un correo de verificación utilizando los datos almacenados en la base de datos.
+						</p>
+						<div class="mb-3">
+							<label class="form-label fw-bold" data-translate="config_smtp_test_to">Correo Destinatario</label>
+							<input type="email" name="test_email" class="form-control" placeholder="tu_correo@ejemplo.com" required>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" data-translate="btn_cancel">Cancelar</button>
+						<button type="submit" class="btn btn-info text-white btn-sm">
+							<i class="bi bi-send-fill me-1"></i><span data-translate="config_smtp_btn_send_test">Enviar Prueba</span>
+						</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<%- include('partials/footer') %>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="/public/js/language.js"></script>
+	<script src="/public/js/theme.js"></script>
+	<script src="/public/js/config.js"></script>
+</body>
+</html>

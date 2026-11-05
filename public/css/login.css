@@ -1,0 +1,195 @@
+/* Centrado total en la pantalla */
+body {
+    margin: 0;
+    padding: 0;
+    /* Cambiamos a columna para que el nav esté arriba y el contenido abajo */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--bs-body-bg) !important;
+    color: var(--bs-body-color) !important;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Este contenedor ocupa todo el espacio restante y centra el form */
+.login-main-content {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Contenedor principal apilado en columna */
+.login-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 400px;
+    padding: 20px;
+}
+
+.feature-card {
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--card-border) !important;
+    backdrop-filter: blur(10px);
+}
+
+.form-control {
+    color: var(--body-color) !important;
+    border-color: var(--card-border) !important;
+}
+
+    .form-control:focus {
+        background-color: transparent;
+        color: var(--body-color);
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+
+.logo {
+    width: 120px;
+    margin-bottom: 30px; /* Espacio entre el logo y el form */
+}
+
+.login-form, .feature-card {
+    /* Quitamos el 'white' fijo */
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(10px);
+    padding: 40px;
+    border-radius: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    width: 100%;
+}
+
+.input-group label {
+    color: var(--body-color); /* Se adapta al tema */
+}
+
+.input-group input {
+    background-color: rgba(var(--bs-body-bg-rgb), 0.5);
+    color: var(--body-color);
+    border: 1px solid var(--card-border);
+}
+
+
+/*
+.login-form {
+    background: white;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    width: 100%;
+    text-align: center;
+}
+
+.input-group {
+    text-align: left;
+    margin-bottom: 15px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+    color: #333;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    box-sizing: border-box; 
+ }
+*/
+
+/* Botón llamativo */
+.btn-login {
+    width: 100%;
+    padding: 12px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 10px;
+}
+
+ .btn-login:hover {
+    background-color: #0056b3;
+ }
+
+.forgot-pw {
+    display: block;
+    margin-top: 15px;
+    font-size: 12px;
+    color: #666;
+    text-decoration: none;
+}
+
+.forgot-pw:hover {
+    color: #2563eb !important; /* Azul de la paleta */
+    text-decoration: underline !important;
+ }
+
+.divider {
+    display: flex;
+    align-items: center;
+    margin: 2rem 0;
+    color: #94a3b8;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.divider:not(:empty)::before {
+    margin-right: 1.5rem;
+}
+
+.divider:not(:empty)::after {
+    margin-left: 1.5rem;
+}
+
+/* Botones Sociales */
+.btn-social {
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #334155;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+ .btn-social:hover {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a;
+ }
+
+.btn-github {
+    background-color: #0f172a;
+    color: #ffffff;
+    border: none;
+}
+
+ .btn-github:hover {
+    background-color: #1e293b;
+    color: #ffffff;
+ }

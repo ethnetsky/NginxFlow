@@ -1,0 +1,66 @@
+<nav class="navbar navbar-expand-lg sticky-top glass-nav">
+    <div class="container">
+        <a class="navbar-brand" href="/home">
+            <img src="/public/img/logo_light.png" class="logo-theme" alt="Logo" height="40">
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="ms-auto d-flex align-items-center">
+                <% if (route !== 'home' && route !== 'login') { %>
+                <a href="/home" class="btn nav-link px-3">
+                    <i class="bi bi-house-door-fill"></i>
+                </a>
+                <% } %>
+                
+                <button class="btn nav-link px-3" onclick="toggleTheme()">
+                    <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+                </button>
+
+                <div class="dropdown me-3">
+                    <button class="btn nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="bi bi-translate"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                        <li><button class="dropdown-item" onclick="changeLanguage('es')">Español</button></li>
+                        <li><button class="dropdown-item" onclick="changeLanguage('en')">English</button></li>
+                    </ul>
+                </div>
+
+                <% if (session && session.user_name) { %>
+                    <div class="dropdown border-start ps-3">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                <i class="bi bi-person-fill"></i>
+                            </div>
+                            <span class="d-none d-sm-inline"><%= session.full_name || session.user_name %></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="/profile">
+                                    <i class="bi bi-person-gear"></i> Perfil
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <% if (session.user_id) { %>
+                                <a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="/logout">
+                                    <i class="bi bi-box-arrow-right"></i> Salir
+                                </a>
+                                <% } else { %>
+                                <a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="/login">
+                                    <i class="bi bi-box-arrow-right"></i> Ingresar
+                                </a>
+                                <% } %>
+                            </li>
+                        </ul>
+                    </div>
+                <% } %>
+
+            </div>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,19 @@
+{
+  "name": "node-interno",
+  "version": "1.0.2",
+  "description": "NginxFlow - Management service for Nginx & DNS (Node.js edition)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "nodemailer": "^6.9.16",
+    "pg": "^8.13.3"
+  }
+}

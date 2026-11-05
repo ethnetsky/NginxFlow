@@ -1,0 +1,426 @@
+/* /public/css/style.css */
+
+:root {
+    --primary-glow: #0d6efd;
+    font-family: 'Inter', sans-serif;
+    /* Éxito (Verde) */
+    --toast-success-bg: #059669;
+    --toast-success-text: #ffffff;
+    /* Advertencia (Amarillo/Naranja) */
+    --toast-warning-bg: #f59e0b;
+    --toast-warning-text: #1e293b;
+    /* Error (Rojo suave) */
+    --toast-error-bg: #ef4444;
+    --toast-error-text: #ffffff;
+}
+
+/* Definición de variables para TEMA OSCURO (Por defecto) */
+[data-bs-theme="dark"] {
+    --body-bg: #0f172a;
+    --body-color: #ffffff;
+    --card-bg: rgba(255, 255, 255, 0.03);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --text-muted: #94a3b8;
+    --nav-bg: rgba(15, 23, 42, 0.8);
+    --hero-glow-1: rgba(13, 110, 253, 0.15);
+    --hero-glow-2: rgba(13, 110, 253, 0.05);
+    --toast-success-bg: rgba(16, 185, 129, 0.9);
+    --toast-error-bg: rgba(239, 68, 68, 0.9);
+    --toast-warning-bg: rgba(245, 158, 11, 0.9);
+}
+
+/* Definición de variables para TEMA CLARO */
+[data-bs-theme="light"] {
+    --body-bg: #ffffff;
+    --body-color: #0f172a;
+    --card-bg: #f8f9fa;
+    --card-border: rgba(0, 0, 0, 0.1);
+    --text-muted: #64748b;
+    --nav-bg: rgba(255, 255, 255, 0.8);
+    --hero-glow-1: rgba(13, 110, 253, 0.05);
+    --hero-glow-2: rgba(13, 110, 253, 0.02);
+}
+
+body {
+    background-color: var(--body-bg);
+    color: var(--body-color);
+    overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Aplicar color muted a párrafos específicos */
+.text-secondary, .text-muted {
+    color: var(--text-muted) !important;
+}
+
+.hero-gradient {
+    background: radial-gradient(circle at top right, var(--hero-glow-1), transparent), radial-gradient(circle at bottom left, var(--hero-glow-2), transparent);
+    padding: 100px 0;
+}
+
+.feature-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    transition: all 0.3s ease;
+    border-radius: 1.5rem;
+}
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        border-color: var(--primary-glow);
+        box-shadow: 0 0 20px rgba(13, 110, 253, 0.2);
+    }
+
+.btn-glow {
+    box-shadow: 0 0 15px rgba(13, 110, 253, 0.5);
+}
+
+.glass-nav {
+    background-color: var(--nav-bg);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--card-border);
+}
+
+/* Ajuste para que los enlaces del nav se vean bien en ambos temas */
+[data-bs-theme="light"] .navbar-nav .nav-link {
+    color: #0f172a;
+}
+
+    [data-bs-theme="light"] .navbar-nav .nav-link:hover {
+        color: var(--primary-glow);
+    }
+
+/* Ajuste específico para el botón de soporte en el Nav */
+.navbar-nav .btn-primary {
+    transition: all 0.3s ease;
+}
+
+/* Cuando el tema es CLARO */
+[data-bs-theme="light"] .navbar-nav .btn-primary {
+    background-color: var(--primary-glow);
+    border-color: var(--primary-glow);
+    color: #ffffff !important; /* Forzamos blanco sobre el azul primario */
+}
+
+    /* Efecto Hover en tema CLARO */
+    [data-bs-theme="light"] .navbar-nav .btn-primary:hover {
+        background-color: #0b5ed7; /* Un azul un poco más oscuro */
+        color: #ffffff !important;
+        box-shadow: 0 0 10px rgba(13, 110, 253, 0.3);
+    }
+
+/* Asegurar que el texto sea legible en el Nav Light para los otros enlaces */
+[data-bs-theme="light"] .glass-nav .nav-link:not(.btn) {
+    color: #0f172a !important;
+}
+
+    [data-bs-theme="light"] .glass-nav .nav-link:not(.btn):hover {
+        color: var(--primary-glow) !important;
+    }
+
+/* --- Ajuste para el botón de contorno (Demo) --- */
+
+/* En tema OSCURO: mantenemos el estilo light original */
+[data-bs-theme="dark"] .btn-outline-light {
+    border-color: #f8f9fa;
+    color: #f8f9fa;
+}
+
+/* En tema CLARO: lo transformamos en un contorno oscuro o primario */
+[data-bs-theme="light"] .btn-outline-light {
+    border-color: var(--body-color); /* Usa el color azul oscuro/negro del texto */
+    color: var(--body-color);
+}
+
+    [data-bs-theme="light"] .btn-outline-light:hover {
+        background-color: var(--body-color);
+        color: var(--body-bg); /* Invierte los colores al pasar el mouse */
+    }
+
+/* Ajustes para el menú colapsado en móviles */
+@media (max-width: 991.98px) {
+    .navbar-collapse {
+        background: var(--nav-bg); /* Usa tu variable de fondo */
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-top: 1rem;
+        border: 1px solid var(--card-border);
+    }
+
+    .navbar-nav {
+        align-items: flex-start !important; /* Alinea a la izquierda en móvil */
+    }
+
+    .nav-item {
+        width: 100%;
+        margin-left: 0 !important;
+        padding: 0.5rem 0;
+    }
+
+    .dropdown-menu {
+        position: static !important; /* Evita que el menú de idiomas flote sobre el nav */
+        float: none;
+        background-color: rgba(0,0,0,0.05) !important;
+    }
+}
+
+/* Colores de tema personalizados */
+[data-bs-theme="light"] {
+    --bs-body-bg: #ffffff;
+    --bs-body-color: #212529;
+}
+
+[data-bs-theme="dark"] {
+    --bs-body-bg: #0f172a; /* Azul oscuro profundo */
+    --bs-body-color: #f8fafc;
+}
+
+.glass-nav {
+    backdrop-filter: blur(10px);
+    background: rgba(var(--bs-body-bg-rgb), 0.8);
+}
+
+/* Colores institucionales de NginxFlow */
+[data-bs-theme="light"] {
+    --bs-body-bg: #ffffff;
+    --bs-body-color: #0f172a; /* Texto oscuro para fondo blanco */
+}
+
+[data-bs-theme="dark"] {
+    --bs-body-bg: #0f172a; /* Fondo azul oscuro profundo */
+    --bs-body-color: #ffffff; /* Texto blanco para fondo oscuro */
+}
+
+/* Estilo para alertas en el tema de NginxFlow */
+[data-bs-theme="dark"] .alert-danger {
+   background-color: rgba(220, 53, 69, 0.1);
+   color: #ff808b;
+   border: 1px solid rgba(220, 53, 69, 0.2);
+}
+
+[data-bs-theme="light"] .alert-danger {
+    background-color: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fee2e2;
+}
+
+/* Efecto glow para el login */
+.btn-glow {
+    box-shadow: 0 0 15px rgba(13, 110, 253, 0.4);
+    transition: all 0.3s ease;
+}
+
+.btn-glow:hover {
+    box-shadow: 0 0 25px rgba(13, 110, 253, 0.7);
+    transform: translateY(-1px);
+}
+
+/* Colores institucionales de NginxFlow */
+[data-bs-theme="light"] {
+    --bs-body-bg: #ffffff;
+    --bs-body-bg-rgb: 255, 255, 255;
+    --bs-body-color: #0f172a;
+    --card-bg: #f8f9fa;
+    --card-border: rgba(0, 0, 0, 0.1);
+}
+
+[data-bs-theme="dark"] {
+    --bs-body-bg: #0f172a;
+    --bs-body-bg-rgb: 15, 23, 42; /* Este es el RGB exacto de #0f172a */
+    --bs-body-color: #ffffff;
+    --card-bg: rgba(255, 255, 255, 0.03);
+    --card-border: rgba(255, 255, 255, 0.1);
+}
+
+/* Forzar el color en la navegación */
+.glass-nav {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    /* Usamos la variable RGB que definimos arriba */
+    background-color: rgba(var(--bs-body-bg-rgb), 0.85) !important;
+    border-bottom: 1px solid var(--card-border);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Asegura que el footer use los colores del tema */
+.glass-footer {
+    background-color: var(--card-bg) !important;
+    border-color: var(--card-border) !important;
+    backdrop-filter: blur(10px);
+}
+
+/* Para que el footer se quede abajo si hay poco contenido */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main, .login-main-content {
+    flex: 1 0 auto;
+}
+
+footer {
+    flex-shrink: 0;
+}
+
+.dropdown-menu {
+    background-color: var(--card-bg) !important;
+    backdrop-filter: blur(15px);
+    border: 1px solid var(--card-border) !important;
+}
+
+.dropdown-item {
+    color: var(--body-color) !important;
+    transition: all 0.2s ease;
+}
+
+    .dropdown-item:hover {
+        background-color: rgba(13, 110, 253, 0.1) !important;
+        color: var(--bs-primary) !important;
+    }
+
+.dropdown-divider {
+    border-color: var(--card-border);
+}
+
+/* Notificaciones Toast - Versión Atención Máxima */
+.toast-glass {
+    background: rgba(15, 23, 42, 0.9) !important; /* Un poco más opaco para legibilidad */
+    backdrop-filter: blur(15px) !important;
+    border: 1px solid #facc15 !important; /* Amarillo vibrante */
+    color: #ffffff !important;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(250, 204, 21, 0.2); /* Glow amarillo */
+}
+
+.toast-header-glass {
+    background: rgba(250, 204, 21, 0.1) !important;
+    color: #facc15 !important; /* Texto del header en amarillo */
+    border-bottom: 1px solid rgba(250, 204, 21, 0.2) !important;
+}
+
+/* Iconos específicos */
+.toast-icon-warning {
+    color: #facc15;
+}
+
+.toast-icon-success {
+    color: #00e676;
+}
+
+/* Botón de cerrar más visible */
+.btn-close-white {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* Contenedor principal de Toasts */
+.toast-container {
+    perspective: 1000px;
+}
+
+/* Animación de entrada: Caída desde arriba */
+@keyframes slideDownIn {
+    from {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.toast-glass {
+    background: rgba(15, 23, 42, 0.95) !important; /* Un poco más sólido para que destaque al caer */
+    backdrop-filter: blur(15px) !important;
+    border: 1px solid #facc15 !important; /* Tu amarillo de atención */
+    color: #ffffff !important;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 15px rgba(250, 204, 21, 0.2);
+    /* Aplicamos la animación */
+    animation: slideDownIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    margin-bottom: 1rem;
+}
+
+/* El icono también puede tener un pequeño pulso para llamar más la atención */
+.toast-icon-warning {
+    color: #facc15;
+    animation: pulseWarning 2s infinite;
+}
+
+@keyframes pulseWarning {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Nueva animación de caída larga */
+/* Ajustamos un poco la animación para que la opacidad aparezca más tarde */
+@keyframes fallToBottom {
+    0% {
+        transform: translateY(-100vh);
+        opacity: 0;
+    }
+
+    30% {
+        opacity: 0.5; /* Empieza a verse a un tercio del camino */
+    }
+
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.toast-glass {
+    background: rgba(15, 23, 42, 0.95) !important;
+    backdrop-filter: blur(15px) !important;
+    -webkit-backdrop-filter: blur(15px) !important;
+    border: 1px solid #facc15 !important;
+    color: #ffffff !important;
+    border-radius: 12px;
+    box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.5);
+    /* MODIFICACIONES:
+       1. Subimos de 0.8s a 1.8s (puedes probar con 2s si la quieres aún más lenta).
+       2. Cambiamos la curva a una más "pesada" para que parezca que cae con gravedad real.
+    */
+    animation: fallToBottom 1.8s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+    margin-top: 1rem;
+}
+
+/* Mantenemos el pulso en el icono para que siga llamando la atención */
+.toast-icon-warning {
+    color: #facc15;
+    animation: pulseWarning 2s infinite;
+}
+
+/* Variaciones de fondo y texto */
+.toast-success {
+    background-color: var(--toast-success-bg) !important;
+    color: var(--toast-success-text) !important;
+}
+
+.toast-warning {
+    background-color: var(--toast-warning-bg) !important;
+    color: var(--toast-warning-text) !important;
+}
+
+.toast-error {
+    background-color: var(--toast-error-bg) !important;
+    color: var(--toast-error-text) !important;
+}
+
+    /* Asegurar que el botón de cierre se adapte */
+    .toast-success .btn-close, .toast-error .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
+    }

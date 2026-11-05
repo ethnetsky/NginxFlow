@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="<%= defaultLanguage %>" data-bs-theme="light">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title><%= title %></title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <link rel="stylesheet" href="/public/css/style.css">
+        <link rel="stylesheet" href="/public/css/login.css">
+	</head>
+    <body class="d-flex flex-column min-vh-100">
+        <%- include('partials/nav') %>
+        <main class="flex-grow-1 d-flex align-items-center py-5">
+            <div class="container">
+                <div class="text-center mb-3">
+                    <h1 class="display-8 fw-bold text-primary" data-translate="support_title">Soporte Técnico Especializado</h1>
+                    <p class="lead text-muted" data-translate="support_subtitle">Maximice la disponibilidad de su infraestructura con atención prioritaria.</p>
+                </div>
+
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body">
+                                <div class="icon-circle bg-primary bg-opacity-10 text-primary mb-3">
+                                    <i class="bi bi-shield-check fs-3"></i>
+                                </div>
+                                <h5 class="fw-bold" data-translate="support_waranty">Garantía de Uptime</h5>
+                                <p class="small text-muted" data-translate="support_waranty_desc">Resolución proactiva de incidentes en Nginx, PHP y Cloudflare para evitar caídas de servicio.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm border-0 mb-5">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th data-translate="support_table_col1">Nivel de Soporte</th>
+                                        <th data-translate="support_table_col2">Tiempo de Respuesta</th>
+                                        <th data-translate="support_table_col3">Canales</th>
+                                        <th data-translate="support_table_col4">Cobertura</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="badge bg-info" data-translate="support_table_row1_col1">Estándar</span></td>
+                                        <td data-translate="support_table_row1_col2">&lt; 24 Horas</td>
+                                        <td data-translate="support_table_row1_col3">Email / Ticket</td>
+                                        <td data-translate="support_table_row1_col4">Lunes a Viernes (9-18hs)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-primary" data-translate="support_table_row2_col1">Business</span></td>
+                                        <td data-translate="support_table_row2_col2">&lt; 4 Horas</td>
+                                        <td data-translate="support_table_row2_col3">WhatsApp / Meet</td>
+                                        <td data-translate="support_table_row2_col4">Lunes a Sábado</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-danger" data-translate="support_table_row3_col1">Critical 24/7</span></td>
+                                        <td data-translate="support_table_row3_col2">&lt; 1 Hora</td>
+                                        <td data-translate="support_table_row3_col3">Línea Directa / On-site</td>
+                                        <td data-translate="support_table_row3_col4">Soporte Total Todo el Año</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row justify-content-center">
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-lg">
+                            <div class="card-body p-4">
+                                <h4 class="mb-4 text-center" data-translate="support_contact">Solicitar Asistencia</h4>
+                                <form action="/procesar_soporte.php" method="POST">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold" data-translate="support_form_type">Tipo de Incidencia</label>
+                                        <select name="prioridad" class="form-select" required>
+                                            <option value="baja" data-translate="support_form_type_opt1">Consulta General</option>
+                                            <option value="alta" data-translate="support_form_type_opt2">Solicitar Cotizacion</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold" data-translate="support_email">Correo electronico</label>
+                                        <input type="email" name="email" class="form-control" required data-translate="email_placeholder">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold" data-translate="support_form_name">Nombre</label>
+                                        <input type="text" name="name" class="form-control" required data-translate="support_form_name">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold" data-translate="support_message">Mensaje / Descripción</label>
+                                        <textarea name="mensaje" class="form-control" rows="5" required data-translate="support_form_placeholder"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">
+                                        <i class="bi bi-send me-2" data-translate="support_btn"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <%- include('partials/footer') %>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="/public/js/theme.js"></script>
+        <script src="/public/js/language.js"></script>
+    </body>
+</html>

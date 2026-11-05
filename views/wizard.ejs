@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="<%= default_language %>" data-bs-theme="light">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title><%= title %></title>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+		<link rel="stylesheet" type="text/css" href="/public/css/style.css">
+	</head>
+	<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+		<%- include('partials/nav') %>
+		<div class="container py-5">
+			<div class="row justify-content-center">
+				<div class="col-lg-7">
+					<div class="card shadow border-0">
+						<div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+							<h5 class="mb-0"><i class="bi bi-gear-fill me-2" data-translate="wiz_title"></i><%= dominio %></h5>
+						</div>
+                
+						<div class="card-body">
+							<div class="d-flex justify-content-between mb-4 px-5">
+								<div class="text-center"><button class="btn btn-primary step-indicator" id="ind-1">1</button><p class="small" data-translate="wiz_step_1"></p></div>
+								<div class="text-center"><button class="btn btn-secondary step-indicator" id="ind-2">2</button><p class="small" data-translate="wiz_step_2"></p></div>
+								<div class="text-center"><button class="btn btn-secondary step-indicator" id="ind-3">3</button><p class="small" data-translate="wiz_step_3"></p></div>
+							</div>
+							<form id="nginxForm" action="/procesar.php" method="POST">
+								<div id="step-1" class="wizard-step">
+									<label class="form-label fw-bold" data-translate="wiz_title_type"></label>
+									<i class="bi bi-question-circle ms-2 text-primary" style="cursor:pointer" data-bs-toggle="tooltip" title="Ver detalles de modo" onclick="showHelp('type')"></i>
+									<div class="row g-3">
+										<div class="col-md-6">
+											<input type="radio" class="btn-check" name="tipo_sitio" id="t_local" value="local" checked>
+											<label class="btn btn-outline-primary w-100 p-4" for="t_local">
+												<i class="bi bi-folder-fill fs-1" data-translate="wiz_type_local"></i><br>
+											</label>
+										</div>
+										<div class="col-md-6">
+											<input type="radio" class="btn-check" name="tipo_sitio" id="t_proxy" value="proxy">
+											<label class="btn btn-outline-primary w-100 p-4" for="t_proxy">
+												<i class="bi bi-hdd-network-fill fs-1" data-translate="wiz_type_proxy"></i><br>
+											</label>
+										</div>
+									</div>
+									<div class="mt-4 text-end">
+										<button type="button" class="btn btn-primary" onclick="goToStep(2)"><i class="bi bi-chevron-right" data-translate="wiz_next_btn"></i></button>
+									</div>
+								</div>
+								<div id="step-2" class="wizard-step d-none">
+									<div class="mb-3">
+										<label class="form-label fw-bold" data-translate="wiz_site_name"></label>
+										<i class="bi bi-question-circle ms-2 text-primary" style="cursor:pointer" data-bs-toggle="tooltip" title="Ver detalles nombre" onclick="showHelp('ad_host')"></i>
+									<div class="input-group">
+										<input type="text" name="nombre_sitio" class="form-control" data-translate="wiz_site_placeholder" placeholder="..." required>
+										<span class="input-group-text" id="ad_domain_display">.<%= dominio %></span>
+									</div>
+								</div>
+
+									<div id="section-local" class="alert alert-secondary text-dark">
+										<i class="bi bi-info-circle me-2" data-translate="wiz_local_alert_part1"></i><strong><%= config.path_www_root || entorno.www %><span data-translate="wiz_local_alert_part2"></span></strong>
+									</div>
+
+									<div class="mt-4 d-flex justify-content-between">
+										<button type="button" class="btn btn-outline-secondary" onclick="goToStep(1)" data-translate="wiz_btn_prev"></button>
+										<button type="button" class="btn btn-primary" onclick="goToStep(3)" data-translate="wiz_btn_checking"></button>
+									</div>
+								</div>
+
+								<div id="step-3" class="wizard-step d-none">
+									<h6 class="border-bottom pb-2" data-translate="wiz_local_rev_title"></h6>
+									<div id="summary-content" class="mb-4"></div>
+                           
+									<div class="d-flex justify-content-between">
+										<button type="button" class="btn btn-outline-secondary" onclick="goToStep(2)">Corregir</button>
+										<button type="button" class="btn btn-outline-info btn-sm mb-4" onclick="showNginxPreview()">
+											<i class="bi bi-file-earmark-code me-1"></i> Ver Previa de Configuración Nginx
+										</button>
+										<button type="submit" class="btn btn-success px-5">Finalizar y Crear</button>
+									</div>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-lg">
+				<div class="modal-content">
+					<div class="modal-header bg-dark text-white">
+						<h5 class="modal-title">Configuración Sugerida para Nginx</h5>
+						<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body">
+						<pre class="bg-light p-3 border rounded">
+							<code id="nginxConfigPreview" class="text-dark small">
+							</code>
+						</pre>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="modal fade" id="helpModal" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" id="helpTitle">Ayuda</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+					</div>
+					<div class="modal-body" id="helpBody"></div>
+				</div>
+			</div>
+		</div>
+		<%- include('partials/footer') %>
+		<script>
+			const helpTranslations = {
+				<% Object.keys(lang).forEach(key => {
+					if (key.startsWith('help_title_')) {
+						const id = key.replace('help_title_', '');
+						const bodyKey = 'help_body_' + id;
+						const bodyContent = lang[bodyKey] || '';
+				%>
+				'<%= id %>': {
+					title: <%- JSON.stringify(lang[key]) %>,
+					body: <%- JSON.stringify(bodyContent) %>
+				},
+				<% } }); %>
+			};
+		</script>
+		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+		<script src="/public/js/language.js"></script>
+		<script src="/public/js/theme.js"></script>
+		<script src="/public/js/wizard.js"></script>
+	</body>
+</html>
