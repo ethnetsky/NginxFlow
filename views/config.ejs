@@ -89,6 +89,24 @@
 							<div><strong data-translate="config_smtp_test_fail">Error al probar SMTP:</strong> <%= error_msg || '' %></div>
 							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 						</div>
+						<% } else if (status === 'telegram_success') { %>
+						<div id="status-alert" class="alert alert-success alert-dismissible fade show d-flex align-items-center m-3 mb-0" role="alert">
+							<i class="bi bi-check-circle-fill me-2"></i>
+							<div data-translate="config_tg_saved">¡Configuración de alertas por Telegram guardada correctamente!</div>
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
+						<% } else if (status === 'telegram_test_ok') { %>
+						<div id="status-alert" class="alert alert-success alert-dismissible fade show d-flex align-items-center m-3 mb-0" role="alert">
+							<i class="bi bi-telegram me-2"></i>
+							<div data-translate="config_tg_test_ok">¡Alerta de prueba enviada a Telegram con éxito! Verifica tu chat o canal.</div>
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
+						<% } else if (status === 'telegram_error' || status === 'telegram_test_error') { %>
+						<div id="status-alert" class="alert alert-danger alert-dismissible fade show d-flex align-items-center m-3 mb-0" role="alert">
+							<i class="bi bi-exclamation-triangle-fill me-2"></i>
+							<div><strong data-translate="config_tg_test_fail">Error en Telegram:</strong> <%= error_msg || '' %></div>
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
 						<% } %>
 						<div class="card-body p-4">
 						<ul class="nav nav-tabs mb-4" id="configTabs" role="tablist">
@@ -105,6 +123,11 @@
 							<li class="nav-item" role="presentation">
 								<button class="nav-link <%= activeTab === 'smtp' ? 'active' : '' %> fw-bold" id="smtp-tab" data-bs-toggle="tab" data-bs-target="#smtp" type="button" role="tab" aria-controls="smtp" aria-selected="<%= activeTab === 'smtp' ? 'true' : 'false' %>">
 									<i class="bi bi-envelope-at me-2" data-translate="config_pesta3">  Correo / SMTP</i>
+								</button>
+							</li>
+							<li class="nav-item" role="presentation">
+								<button class="nav-link <%= activeTab === 'telegram' ? 'active' : '' %> fw-bold" id="telegram-tab" data-bs-toggle="tab" data-bs-target="#telegram" type="button" role="tab" aria-controls="telegram" aria-selected="<%= activeTab === 'telegram' ? 'true' : 'false' %>">
+									<i class="bi bi-telegram me-2" data-translate="config_pesta4">  Telegram / Alertas</i>
 								</button>
 							</li>
 						</ul>
@@ -442,6 +465,170 @@
 									</div>
 								</form>
 							</div>
+
+							<div class="tab-pane fade <%= activeTab === 'telegram' ? 'show active' : '' %>" id="telegram" role="tabpanel" aria-labelledby="telegram-tab">
+								<form action="/config/telegram" method="POST">
+									<div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+										<h6 class="text-primary mb-0">
+											<i class="bi bi-telegram me-2"></i><span data-translate="config_tg_title">Configuración del Bot y Canal de Alertas (Telegram)</span>
+										</h6>
+										<div class="form-check form-switch">
+											<input class="form-check-input" type="checkbox" role="switch" name="telegram_enabled" id="telegram_enabled" value="1" <%= telegramConfig && telegramConfig.enabled ? 'checked' : '' %>>
+											<label class="form-check-label fw-bold small" for="telegram_enabled" data-translate="config_tg_enable">Habilitar Alertas por Telegram</label>
+										</div>
+									</div>
+
+									<div class="row mb-3">
+										<div class="col-md-7">
+											<label class="form-label fw-bold">
+												<span data-translate="config_tg_bot_token">Bot Token (API HTTP de @BotFather)</span>
+											</label>
+											<div class="input-group">
+												<span class="input-group-text"><i class="bi bi-key-fill"></i></span>
+												<input type="password" name="bot_token" id="telegram_bot_token" class="form-control" placeholder="<%= telegramConfig && telegramConfig.has_bot_token ? '•••••••• (Token guardado y cifrado con AES-256)' : 'Ej: 1234567890:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw' %>">
+												<button class="btn btn-outline-secondary" type="button" onclick="toggleTelegramToken()">
+													<i class="bi bi-eye" id="telegramTokenIcon"></i>
+												</button>
+											</div>
+											<div class="form-text small" data-translate="config_tg_bot_token_help">
+												Se almacena cifrado con AES-256 en la base de datos. Déjalo en blanco si no deseas modificar el token actual.
+											</div>
+										</div>
+										<div class="col-md-5">
+											<label class="form-label fw-bold">
+												<span data-translate="config_tg_chat_id">Chat ID / Grupo / Canal Destino</span>
+											</label>
+											<div class="input-group">
+												<span class="input-group-text"><i class="bi bi-chat-dots-fill"></i></span>
+												<input type="text" name="chat_id" id="telegram_chat_id" class="form-control" placeholder="Ej: 299332655 o -100123456789" value="<%= (telegramConfig && telegramConfig.chat_id) || '' %>" required>
+											</div>
+											<div class="form-text small" data-translate="config_tg_chat_id_help">
+												ID numérico de tu usuario, grupo o canal (los supergrupos comienzan con <code>-100</code>).
+											</div>
+										</div>
+									</div>
+
+									<div class="row mb-4">
+										<div class="col-md-5">
+											<label class="form-label fw-bold small" data-translate="config_tg_server_alias">Alias Identificador del Servidor</label>
+											<input type="text" name="server_alias" class="form-control form-control-sm" placeholder="interno.grupoamanus.local" value="<%= (telegramConfig && telegramConfig.server_alias) || config.nginx_srv || entorno.hostname %>">
+											<div class="form-text small" data-translate="config_tg_server_alias_help">Nombre que aparecerá en el encabezado de cada alerta recibida.</div>
+										</div>
+										<div class="col-md-4">
+											<label class="form-label fw-bold small" data-translate="config_tg_thread_id">Topic / Thread ID (Opcional)</label>
+											<input type="text" name="thread_id" class="form-control form-control-sm" placeholder="Ej: 42 (Solo grupos con Temas)" value="<%= (telegramConfig && telegramConfig.thread_id) || '' %>">
+											<div class="form-text small" data-translate="config_tg_thread_id_help">Úsalo si envías alertas a un tema específico de un supergrupo.</div>
+										</div>
+										<div class="col-md-3">
+											<label class="form-label fw-bold small" data-translate="config_tg_cooldown">Anti-Spam / Cooldown (seg)</label>
+											<input type="number" min="0" max="3600" name="cooldown_seconds" class="form-control form-control-sm" value="<%= (telegramConfig && telegramConfig.cooldown_seconds !== undefined) ? telegramConfig.cooldown_seconds : 60 %>">
+											<div class="form-text small" data-translate="config_tg_cooldown_help">Espera mínima entre alertas idénticas.</div>
+										</div>
+									</div>
+
+									<h6 class="text-primary border-bottom pb-2 mb-3">
+										<i class="bi bi-bell-fill me-2"></i><span data-translate="config_tg_events_title">Eventos y Alertas Suscritas</span>
+									</h6>
+									<p class="small text-muted mb-3" data-translate="config_tg_events_desc">
+										Selecciona qué eventos del sistema dispararán notificaciones automáticas por Telegram. Toda alerta actual o futura depende de esta configuración.
+									</p>
+
+									<div class="row g-3 mb-3">
+										<div class="col-md-6">
+											<div class="border rounded p-3 h-100 bg-light-subtle">
+												<div class="form-check form-switch">
+													<input class="form-check-input" type="checkbox" role="switch" name="alert_site_load_error" id="alert_site_load_error" value="1" <%= (!telegramConfig || telegramConfig.alert_site_load_error !== false) ? 'checked' : '' %>>
+													<label class="form-check-label fw-bold" for="alert_site_load_error">
+														🚨 <span data-translate="config_tg_ev_site_error">Errores al Cargar el Sitio / Fallos HTTP 500</span>
+													</label>
+												</div>
+												<div class="small text-muted mt-1" data-translate="config_tg_ev_site_error_desc">
+													Notifica inmediatamente cuando ocurre una excepción al cargar cualquier vista, ruta o despliegue de sitio.
+												</div>
+											</div>
+										</div>
+
+										<div class="col-md-6">
+											<div class="border rounded p-3 h-100 bg-light-subtle">
+												<div class="form-check form-switch">
+													<input class="form-check-input" type="checkbox" role="switch" name="alert_db_connection" id="alert_db_connection" value="1" <%= (!telegramConfig || telegramConfig.alert_db_connection !== false) ? 'checked' : '' %>>
+													<label class="form-check-label fw-bold" for="alert_db_connection">
+														🗄️ <span data-translate="config_tg_ev_db_error">Fallo de Conexión a Base de Datos (PostgreSQL)</span>
+													</label>
+												</div>
+												<div class="small text-muted mt-1" data-translate="config_tg_ev_db_error_desc">
+													Alerta crítica si se pierde conectividad con Supabase o PostgreSQL local (utiliza caché en memoria).
+												</div>
+											</div>
+										</div>
+
+										<div class="col-md-6">
+											<div class="border rounded p-3 h-100 bg-light-subtle">
+												<div class="form-check form-switch">
+													<input class="form-check-input" type="checkbox" role="switch" name="alert_site_created" id="alert_site_created" value="1" <%= (!telegramConfig || telegramConfig.alert_site_created !== false) ? 'checked' : '' %>>
+													<label class="form-check-label fw-bold" for="alert_site_created">
+														🌐 <span data-translate="config_tg_ev_site_created">Alta de Sitios Locales y Proxies en Nginx</span>
+													</label>
+												</div>
+												<div class="small text-muted mt-1" data-translate="config_tg_ev_site_created_desc">
+													Avisa cada vez que se despliega un nuevo sitio desde el Wizard o el generador de Proxy Reverso.
+												</div>
+											</div>
+										</div>
+
+										<div class="col-md-6">
+											<div class="border rounded p-3 h-100 bg-light-subtle">
+												<div class="form-check form-switch">
+													<input class="form-check-input" type="checkbox" role="switch" name="alert_login_failed" id="alert_login_failed" value="1" <%= (telegramConfig && telegramConfig.alert_login_failed) ? 'checked' : '' %>>
+													<label class="form-check-label fw-bold" for="alert_login_failed">
+														🔐 <span data-translate="config_tg_ev_login_failed">Intentos Fallidos de Inicio de Sesión</span>
+													</label>
+												</div>
+												<div class="small text-muted mt-1" data-translate="config_tg_ev_login_failed_desc">
+													Alerta de seguridad ante contraseñas incorrectas o intentos de acceso con cuentas deshabilitadas.
+												</div>
+											</div>
+										</div>
+
+										<div class="col-md-6">
+											<div class="border rounded p-3 h-100 bg-light-subtle">
+												<div class="form-check form-switch">
+													<input class="form-check-input" type="checkbox" role="switch" name="alert_client_changes" id="alert_client_changes" value="1" <%= (telegramConfig && telegramConfig.alert_client_changes) ? 'checked' : '' %>>
+													<label class="form-check-label fw-bold" for="alert_client_changes">
+														🏢 <span data-translate="config_tg_ev_client_changes">Auditoría de Clientes (Altas / Bajas / Estado)</span>
+													</label>
+												</div>
+												<div class="small text-muted mt-1" data-translate="config_tg_ev_client_changes_desc">
+													Notifica cuando se registra, edita, desactiva o elimina una empresa en Gestión de Clientes.
+												</div>
+											</div>
+										</div>
+
+										<div class="col-md-6">
+											<div class="border rounded p-3 h-100 bg-light-subtle">
+												<div class="form-check form-switch">
+													<input class="form-check-input" type="checkbox" role="switch" name="alert_ssl_expiry" id="alert_ssl_expiry" value="1" <%= (!telegramConfig || telegramConfig.alert_ssl_expiry !== false) ? 'checked' : '' %>>
+													<label class="form-check-label fw-bold" for="alert_ssl_expiry">
+														🔒 <span data-translate="config_tg_ev_ssl_expiry">Alertas de Certificados SSL y Cloudflare</span>
+													</label>
+												</div>
+												<div class="small text-muted mt-1" data-translate="config_tg_ev_ssl_expiry_desc">
+													Habilita avisos sobre estado de certificados de origen, vencimientos SSL y cambios de DNS.
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<div class="mt-4 border-top pt-3 d-flex justify-content-between align-items-center">
+										<button type="button" class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#modalTestTelegram">
+											<i class="bi bi-telegram me-1"></i> <span data-translate="config_tg_btn_test">Enviar Alerta de Prueba</span>
+										</button>
+										<button type="submit" class="btn btn-primary px-4">
+											<i class="bi bi-save me-2"></i><span data-translate="config_tg_btn_save">Guardar Configuración Telegram</span>
+										</button>
+									</div>
+								</form>
+							</div>
         
     </div>
 </div>
@@ -663,6 +850,36 @@
 						<button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" data-translate="btn_cancel">Cancelar</button>
 						<button type="submit" class="btn btn-info text-white btn-sm">
 							<i class="bi bi-send-fill me-1"></i><span data-translate="config_smtp_btn_send_test">Enviar Prueba</span>
+						</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<div class="modal fade" id="modalTestTelegram" tabindex="-1" aria-hidden="true">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header bg-primary text-white">
+					<h5 class="modal-title">
+						<i class="bi bi-telegram me-2"></i><span data-translate="config_tg_test_modal_title">Enviar Alerta de Prueba a Telegram</span>
+					</h5>
+					<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<form action="/config/telegram/test" method="POST">
+					<div class="modal-body">
+						<p class="small text-muted" data-translate="config_tg_test_modal_desc">
+							Asegúrate de haber guardado tu Bot Token y Chat ID primero. Se enviará un mensaje de verificación con el resumen de alertas activas.
+						</p>
+						<div class="mb-3">
+							<label class="form-label fw-bold" data-translate="config_tg_test_chat_id">Chat ID Destinatario</label>
+							<input type="text" name="test_chat_id" class="form-control" placeholder="Ej: 299332655" value="<%= (telegramConfig && telegramConfig.chat_id) || '' %>" required>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" data-translate="btn_cancel">Cancelar</button>
+						<button type="submit" class="btn btn-primary btn-sm">
+							<i class="bi bi-send-fill me-1"></i><span data-translate="config_tg_btn_send_test">Probar en Telegram</span>
 						</button>
 					</div>
 				</form>

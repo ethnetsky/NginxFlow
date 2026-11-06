@@ -3,10 +3,12 @@ const express = require('express');
 const session = require('express-session');
 const path = require('path');
 const db = require('./src/config/db');
+const TelegramService = require('./src/services/telegramService');
 const routes = require('./src/routes');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT;
+const APP_URL = process.env.APP_URL;
 
 // Motor de plantillas EJS
 app.set('view engine', 'ejs');
@@ -39,7 +41,25 @@ app.use((req, res) => {
     res.status(404).send('Página no encontrada (404)');
 });
 
+// Manejador global de errores al cargar el sitio / rutas (500)
+app.use((err, req, res, next) => {
+    console.error('❌ [Error al cargar el sitio]:', err.message);
+    TelegramService.sendAlert('site_load_error', {
+        url: `${req.method} ${req.originalUrl}`,
+        ip: req.ip || req.socket?.remoteAddress,
+        user: req.session?.user_name || 'Anónimo',
+        message: 'Excepción no controlada al cargar la vista o ruta.',
+        error: err.message
+    });
+    if (!res.headersSent) {
+        res.status(500).send('Error interno al cargar el sitio (500)');
+    }
+});
+
 app.listen(PORT, async () => {
-    console.log(`🚀 NginxFlow (Node.js) ejecutándose en http://localhost:${PORT}`);
-    await db.testConnection();
+    console.log(`🚀 NginxFlow (Node.js) ejecutándose en ${APP_URL}`);
+    const connected = await db.testConnection();
+    if (connected) {
+        await TelegramService.getConfig(true);
+    }
 });

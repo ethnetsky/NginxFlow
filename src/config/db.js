@@ -32,8 +32,14 @@ const secondaryPool = allowFallback ? new Pool(createPoolConfig(secondaryProvide
 
 let activePool = primaryPool;
 let activeProvider = provider;
+let customTelegramNotifier = null;
 
 function notifyTelegramError(errorMessage) {
+    if (typeof customTelegramNotifier === 'function') {
+        customTelegramNotifier(errorMessage, activeProvider);
+        return;
+    }
+
     if (process.env.TELEGRAM_NOTIFY_ON_ERROR !== 'true') return;
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
     const chatId = process.env.TELEGRAM_CHAT_ID;
@@ -88,6 +94,7 @@ async function query(text, params = []) {
 module.exports = {
     query,
     getActiveProvider: () => activeProvider,
+    setTelegramNotifier: (fn) => { customTelegramNotifier = fn; },
     testConnection: async () => {
         try {
             const res = await activePool.query('SELECT current_database() AS db, inet_server_addr() AS ip');

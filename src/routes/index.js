@@ -5,6 +5,7 @@ const LoginManager = require('../services/loginManager');
 const WizardManager = require('../services/wizardManager');
 const InternoManager = require('../services/internoManager');
 const PasswordResetService = require('../services/passwordResetService');
+const TelegramService = require('../services/telegramService');
 const SecurityHelper = require('../helpers/securityHelper');
 const fs = require('fs');
 const path = require('path');
@@ -91,6 +92,11 @@ router.post('/auth', async (req, res) => {
 
         if (user && await bcrypt.compare(password, normalizedHash)) {
             if (!user.status) {
+                TelegramService.sendAlert('login_failed', {
+                    user: email,
+                    ip: req.ip || req.socket.remoteAddress,
+                    message: 'Intento de acceso con cuenta deshabilitada.'
+                });
                 return res.redirect('/login?error=account_disabled');
             }
 
@@ -114,10 +120,22 @@ router.post('/auth', async (req, res) => {
 
             return res.redirect('/home');
         } else {
+            TelegramService.sendAlert('login_failed', {
+                user: email,
+                ip: req.ip || req.socket.remoteAddress,
+                message: 'Credenciales inválidas en inicio de sesión.'
+            });
             return res.redirect('/login?error=invalid_credentials');
         }
     } catch (err) {
         console.error('Error en /auth:', err.message);
+        TelegramService.sendAlert('site_load_error', {
+            url: 'POST /auth',
+            user: email,
+            ip: req.ip || req.socket.remoteAddress,
+            message: 'Error interno durante la autenticación.',
+            error: err.message
+        });
         return res.redirect('/login?error=server_error');
     }
 });
@@ -275,13 +293,15 @@ router.get('/home', async (req, res) => {
 router.get('/config', async (req, res) => {
     const config = await WizardManager.getConfig();
     const clientes = await WizardManager.getClientes();
+    const telegramConfig = await TelegramService.getConfig();
     const entorno = WizardManager.detectarEntorno();
     const default_language = config?.default_language || 'es';
-    const activeTab = ['infra', 'clientes', 'smtp'].includes(req.query.tab) ? req.query.tab : 'infra';
+    const activeTab = ['infra', 'clientes', 'smtp', 'telegram'].includes(req.query.tab) ? req.query.tab : 'infra';
 
     res.render('config', {
         config: config || {},
         clientes: clientes || [],
+        telegramConfig: telegramConfig || {},
         entorno,
         title: config?.site_title || 'Management service for Nginx',
         default_language,
@@ -291,6 +311,25 @@ router.get('/config', async (req, res) => {
         client_name: req.query.client_name || null,
         activeTab
     });
+});
+
+// POST /config/telegram (Guardar ajustes de alertas por Telegram)
+router.post('/config/telegram', async (req, res) => {
+    const result = await TelegramService.saveConfig(req.body);
+    if (result.ok) {
+        return res.redirect('/config?tab=telegram&status=telegram_success');
+    }
+    return res.redirect('/config?tab=telegram&status=telegram_error&error_msg=' + encodeURIComponent(result.error || 'Error al guardar configuración de Telegram'));
+});
+
+// POST /config/telegram/test (Enviar mensaje de prueba a Telegram)
+router.post('/config/telegram/test', async (req, res) => {
+    const testChatId = String(req.body.test_chat_id || '').trim();
+    const result = await TelegramService.sendTestAlert(testChatId);
+    if (result.ok) {
+        return res.redirect('/config?tab=telegram&status=telegram_test_ok');
+    }
+    return res.redirect('/config?tab=telegram&status=telegram_test_error&error_msg=' + encodeURIComponent(result.error || 'Fallo desconocido al conectar con Telegram'));
 });
 
 // POST /config/smtp (Guardar ajustes de motor SMTP en configuracion_general)
@@ -332,6 +371,11 @@ const handleSaveCliente = async (req, res) => {
     const result = await WizardManager.guardarCliente(req.body);
     if (result.ok) {
         const statusParam = result.mode === 'updated' ? 'client_updated' : 'client_created';
+        TelegramService.sendAlert('client_changes', {
+            user: req.session?.user_name || 'admin',
+            url: req.body.dominio_principal,
+            message: `Cliente "${req.body.nombre_empresa}" ${result.mode === 'updated' ? 'actualizado' : 'registrado'} correctamente.`
+        });
         return res.redirect(`/config?tab=clientes&status=${statusParam}`);
     }
     return res.redirect('/config?tab=clientes&status=client_error&error_msg=' + encodeURIComponent(result.error || 'Error al guardar cliente'));
@@ -344,6 +388,10 @@ router.post('/config/clientes/estado', async (req, res) => {
     const { id_cliente, estado } = req.body;
     const result = await WizardManager.cambiarEstadoCliente(id_cliente, estado);
     if (result.ok) {
+        TelegramService.sendAlert('client_changes', {
+            user: req.session?.user_name || 'admin',
+            message: `El cliente ID #${id_cliente} cambió su estado a "${result.estado}".`
+        });
         return res.redirect('/config?tab=clientes&status=client_status_changed');
     }
     return res.redirect('/config?tab=clientes&status=client_error&error_msg=' + encodeURIComponent(result.error || 'No se pudo cambiar el estado'));
@@ -359,10 +407,18 @@ router.post('/config/clientes/eliminar', async (req, res) => {
     }
 
     if (result.action === 'deactivated') {
+        TelegramService.sendAlert('client_changes', {
+            user: req.session?.user_name || 'admin',
+            message: `Intento de borrado de "${result.nombre_empresa}": fue desactivada automáticamente por poseer ${result.count || 1} registro(s) asociado(s).`
+        });
         const nameParam = encodeURIComponent(result.nombre_empresa || '');
         return res.redirect(`/config?tab=clientes&status=client_deactivated_has_records&count=${result.count || 1}&client_name=${nameParam}`);
     }
 
+    TelegramService.sendAlert('client_changes', {
+        user: req.session?.user_name || 'admin',
+        message: `El cliente "${result.nombre_empresa}" fue eliminado definitivamente.`
+    });
     return res.redirect('/config?tab=clientes&status=client_deleted');
 });
 
@@ -392,13 +448,28 @@ const handleWizardSubmit = async (req, res) => {
     const tipo_sitio = req.body.tipo_sitio || 'local';
     const url_completa = `${nombre_sitio}.${dominio}`;
 
-    await WizardManager.registrarSitio({
+    const resultado = await WizardManager.registrarSitio({
         nombre_sitio,
         url_completa,
         tipo_sitio,
         path: `${wwwRoot}/${nombre_sitio}`,
         proxy: req.body.proxy_pass_url || null
     });
+
+    if (resultado === true) {
+        TelegramService.sendAlert('site_created', {
+            url: url_completa,
+            user: req.session?.user_name || 'admin',
+            message: `Sitio (${tipo_sitio}) registrado desde el Wizard.`
+        });
+    } else {
+        TelegramService.sendAlert('site_load_error', {
+            url: url_completa,
+            user: req.session?.user_name || 'admin',
+            message: 'Error al registrar sitio desde el Wizard.',
+            error: resultado
+        });
+    }
 
     return res.redirect('/home');
 };
@@ -450,8 +521,19 @@ router.post('/interno', async (req, res) => {
     });
 
     if (resultado === true) {
+        TelegramService.sendAlert('site_created', {
+            url,
+            user: req.session?.user_name || 'admin',
+            message: `Proxy Reverso registrado hacia ${proxy_pass}`
+        });
         return res.redirect('/interno?mensaje=' + encodeURIComponent(`Sitio proxy ${url} registrado correctamente.`) + '&tipo=success');
     }
+    TelegramService.sendAlert('site_load_error', {
+        url,
+        user: req.session?.user_name || 'admin',
+        message: 'Fallo al intentar crear Proxy Reverso en /interno.',
+        error: resultado
+    });
     return res.redirect('/interno?mensaje=' + encodeURIComponent(resultado) + '&tipo=danger');
 });
 

@@ -188,7 +188,7 @@ class PasswordResetService {
             [user.id, user.email, tokenHash, String(expiryMinutes)]
         );
 
-        const appUrl = (process.env.APP_URL || baseUrl || 'http://localhost:3000').replace(/\/+$/, '');
+        const appUrl = (process.env.APP_URL || baseUrl || '').replace(/\/+$/, '');
         const resetUrl = `${appUrl}/reset-password?token=${rawToken}`;
 
         await this.sendResetEmail(user, resetUrl, expiryMinutes);

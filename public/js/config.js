@@ -51,6 +51,20 @@ function toggleSmtpPass() {
     }
 }
 
+function toggleTelegramToken() {
+    const tokenInput = document.getElementById('telegram_bot_token');
+    const icon = document.getElementById('telegramTokenIcon');
+    if (!tokenInput) return;
+
+    if (tokenInput.type === 'password') {
+        tokenInput.type = 'text';
+        if (icon) icon.classList.replace('bi-eye', 'bi-eye-slash');
+    } else {
+        tokenInput.type = 'password';
+        if (icon) icon.classList.replace('bi-eye-slash', 'bi-eye');
+    }
+}
+
 function applySmtpPreset(preset) {
     const hostInput = document.getElementById('smtp_host');
     const portInput = document.getElementById('smtp_port');
